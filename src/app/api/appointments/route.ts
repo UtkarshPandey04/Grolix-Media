@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { Appointment } from "@/lib/models/appointment";

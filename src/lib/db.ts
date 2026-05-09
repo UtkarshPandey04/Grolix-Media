@@ -1,20 +1,18 @@
 /* eslint-disable prefer-const */
 import mongoose, { Mongoose } from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error(
-    "Please define the MONGODB_URI environment variable inside .env.local"
-  );
-}
-
 let cached: { conn: Mongoose | null; promise: Promise<Mongoose> | null } = {
   conn: null,
   promise: null,
 };
 
 async function dbConnect(): Promise<Mongoose> {
+  const mongoUri = process.env.MONGODB_URI;
+
+  if (!mongoUri) {
+    throw new Error("MONGODB_URI is missing in environment variables");
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
@@ -22,10 +20,11 @@ async function dbConnect(): Promise<Mongoose> {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      serverSelectionTimeoutMS: 10000,
     };
 
     cached.promise = mongoose
-      .connect(MONGODB_URI as string, opts)
+      .connect(mongoUri, opts)
       .then((mongoose) => {
         console.log("[DB] Connected to MongoDB");
         return mongoose;
